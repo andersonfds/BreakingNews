@@ -2,6 +2,7 @@ package io.github.andersonfds.breakingnews
 
 import android.app.Application
 import io.github.andersonfds.breakingnews.di.appModule
+import io.github.andersonfds.breakingnews.di.userModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 
@@ -11,7 +12,7 @@ class MainApp : Application() {
         super.onCreate()
         startKoin {
             androidContext(this@MainApp)
-            modules(appModule)
+            modules(appModule, userModule)
         }
     }
 
