@@ -7,8 +7,11 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.request.header
 import io.ktor.serialization.kotlinx.json.json
+import io.ktor.serialization.kotlinx.protobuf.protobuf
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 
+@OptIn(ExperimentalSerializationApi::class)
 fun provideHttpClient(appConfig: AppConfig): HttpClient =
     HttpClient(OkHttp) {
         defaultRequest {
@@ -21,5 +24,6 @@ fun provideHttpClient(appConfig: AppConfig): HttpClient =
                 ignoreUnknownKeys = true
                 isLenient = true
             })
+            protobuf()
         }
     }

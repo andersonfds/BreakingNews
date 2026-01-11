@@ -15,7 +15,7 @@ fun NetworkImage(
     model: Any?,
     contentDescription: String?,
     modifier: Modifier = Modifier,
-    contentScale: ContentScale = ContentScale.FillBounds,
+    contentScale: ContentScale = ContentScale.Crop,
 ) {
     val placeholderPainter = ColorPainter(Color.LightGray)
     if (LocalInspectionMode.current) {

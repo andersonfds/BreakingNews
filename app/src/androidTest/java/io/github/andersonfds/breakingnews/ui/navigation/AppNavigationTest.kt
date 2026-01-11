@@ -1,13 +1,12 @@
-package io.github.andersonfds.breakingnews.navigation
+package io.github.andersonfds.breakingnews.ui.navigation
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.navigation.compose.ComposeNavigator
 import androidx.navigation.testing.TestNavHostController
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
-import io.github.andersonfds.breakingnews.ui.navigation.AppNavigation
-import io.github.andersonfds.breakingnews.ui.navigation.Route
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,9 +23,7 @@ class AppNavigationTest {
     fun appNavigation_displaysHeadlinesPage() {
         composeRule.setContent {
             navController = TestNavHostController(composeRule.activity).apply {
-                navigatorProvider.addNavigator(
-                    androidx.navigation.compose.ComposeNavigator()
-                )
+                navigatorProvider.addNavigator(ComposeNavigator())
             }
             AppNavigation(navController = navController)
         }

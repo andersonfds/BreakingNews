@@ -1,0 +1,10 @@
+syntax = "proto3";
+
+option java_package = "io.github.andersonfds.breakingnews.data.proto";
+option java_multiple_files = true;
+
+message ProtoHeadline {
+  string title = 1;
+  string url = 2;
+  string cover_url = 3;
+}
