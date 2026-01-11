@@ -2,6 +2,7 @@ package io.github.andersonfds.breakingnews.ui.headlines
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.andersonfds.breakingnews.domain.model.Headline
 import io.github.andersonfds.breakingnews.domain.usecase.GetHeadlinesUseCase
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -13,10 +14,10 @@ import kotlinx.coroutines.flow.stateIn
 class HeadlinesViewModel(
     private val getHeadlinesUseCase: GetHeadlinesUseCase
 ) : ViewModel() {
-
-    private val loadMore = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
-
-    val uiState = loadMore.onStart { emit(Unit) }.runningFold(HeadlinesPageState()) { state, _ ->
+    private val _loadMore = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    private val _events = MutableSharedFlow<HeadlinesPageEvent>(extraBufferCapacity = 1)
+    internal val events = _events
+    internal val uiState = _loadMore.onStart { emit(Unit) }.runningFold(HeadlinesPageState()) { state, _ ->
             if (state.isLoading || !state.canLoadMore) return@runningFold state
 
             val page = state.page
@@ -43,6 +44,10 @@ class HeadlinesViewModel(
         )
 
     fun onLoadMore() {
-        loadMore.tryEmit(Unit)
+        _loadMore.tryEmit(Unit)
+    }
+
+    fun onHeadlineClick(it: Headline) {
+        _events.tryEmit(HeadlinesPageEvent.OpenHeadlineDetail(it))
     }
 }
