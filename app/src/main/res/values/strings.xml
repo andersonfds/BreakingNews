@@ -1,5 +1,5 @@
 <resources>
     <string name="app_name">BreakingNews</string>
     <string name="news_base_url">https://newsapi.org</string>
-    <string name="news_api_key"></string>
+    <string name="news_api_key">YOUR_API_KEY</string>
 </resources>
