@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import io.github.andersonfds.breakingnews.domain.model.Headline
@@ -38,7 +39,7 @@ fun ArticleRoute(
         viewModel.events.collect { event ->
             when (event) {
                 is ArticlePageEvent.OpenExternalArticle -> {
-                    val intent = Intent(Intent.ACTION_VIEW, event.url)
+                    val intent = Intent(Intent.ACTION_VIEW, event.url.toUri())
                     context.startActivity(intent)
                 }
 

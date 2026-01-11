@@ -5,46 +5,37 @@ import androidx.lifecycle.viewModelScope
 import io.github.andersonfds.breakingnews.domain.model.Headline
 import io.github.andersonfds.breakingnews.domain.usecase.GetHeadlinesUseCase
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.onStart
-import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 
 class HeadlinesViewModel(
     private val getHeadlinesUseCase: GetHeadlinesUseCase
 ) : ViewModel() {
-    private val _loadMore = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private val _events = MutableSharedFlow<HeadlinesPageEvent>(extraBufferCapacity = 1)
+    private val _uiState = MutableStateFlow(HeadlinesPageState())
     internal val events = _events
-    internal val uiState = _loadMore.onStart { emit(Unit) }.runningFold(HeadlinesPageState()) { state, _ ->
-            if (state.isLoading || !state.canLoadMore) return@runningFold state
-
-            val page = state.page
-
-            try {
-                val headlines = getHeadlinesUseCase(page)
-
-                state.copy(
-                    headlines = state.headlines + headlines,
-                    page = page + 1,
-                    canLoadMore = headlines.isNotEmpty(),
-                    isLoading = false,
-                    errorMessage = null
-                )
-            } catch (e: Exception) {
-                state.copy(
-                    isLoading = false, errorMessage = e.message
-                )
-            }
-        }.stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = HeadlinesPageState(isLoading = true)
-        )
+    internal val uiState = _uiState.stateIn(
+        viewModelScope,
+        SharingStarted.Lazily,
+        HeadlinesPageState()
+    )
 
     fun onLoadMore() {
-        _loadMore.tryEmit(Unit)
+        val state = _uiState.value
+        if (state.isLoading || !state.canLoadMore) return
+
+        viewModelScope.launch {
+            _uiState.value = state.loadingState()
+            try {
+                val headlines = getHeadlinesUseCase(state.page)
+                _uiState.value = state.successState(headlines)
+            } catch (e: Exception) {
+                _uiState.value = state.errorState(e.message ?: "Unknown error")
+            }
+        }
     }
 
     fun onHeadlineClick(it: Headline) {

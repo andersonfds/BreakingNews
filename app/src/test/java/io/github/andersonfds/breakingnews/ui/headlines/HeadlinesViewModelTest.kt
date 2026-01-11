@@ -41,7 +41,8 @@ class HeadlinesViewModelTest {
     fun loadMore_appendsNextPage() = runTest {
         coEvery { repository.fetchHeadlines(any()) } returnsMany listOf(
             List(3) { headline(it) },
-            List(3) { headline(it + 3) }
+            List(3) { headline(it + 3) },
+            emptyList()
         )
 
         viewModel = HeadlinesViewModel(GetHeadlinesUseCase(repository))
@@ -53,13 +54,18 @@ class HeadlinesViewModelTest {
         advanceUntilIdle()
         viewModel.onLoadMore()
         advanceUntilIdle()
+        viewModel.onLoadMore()
+        advanceUntilIdle()
+        viewModel.onLoadMore()
+        advanceUntilIdle()
 
         val state = viewModel.uiState.value
 
         assertEquals(6, state.headlines.size)
         assertEquals("Test Headline 0", state.headlines.first().title)
+        assertEquals(state.canLoadMore, false)
 
-        coVerify(exactly = 2) {
+        coVerify(exactly = 3) {
             repository.fetchHeadlines(any())
         }
 
@@ -114,6 +120,31 @@ class HeadlinesViewModelTest {
         coVerify(exactly = 1) {
             repository.fetchHeadlines(any())
         }
+
+        job.cancel()
+    }
+
+    @Test
+    fun whenHeadlineClicked_emitsOpenHeadlineDetailEvent() = runTest {
+        coEvery { repository.fetchHeadlines(any()) } returns List(1) { headline(it) }
+
+        viewModel = HeadlinesViewModel(GetHeadlinesUseCase(repository))
+
+        val collectedEvents = mutableListOf<HeadlinesPageEvent>()
+        val job = launch {
+            viewModel.events.collect {
+                collectedEvents.add(it)
+            }
+        }
+
+        advanceUntilIdle()
+        val testHeadline = headline(0)
+        viewModel.onHeadlineClick(testHeadline)
+        advanceUntilIdle()
+
+        assertEquals(1, collectedEvents.size)
+        val event = collectedEvents.first() as HeadlinesPageEvent.OpenHeadlineDetail
+        assertEquals(testHeadline, event.headline)
 
         job.cancel()
     }

@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import io.github.andersonfds.breakingnews.ui.components.WebViewComponent
 
@@ -33,6 +34,7 @@ internal fun ArticlePage(
     onOpenExternalPressed: () -> Unit = {},
     onSaveArticlePressed: () -> Unit = {},
     snackBarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    enableWebView: Boolean = true,
 ) {
     Scaffold(
         snackbarHost = {
@@ -40,11 +42,13 @@ internal fun ArticlePage(
         },
         topBar = {
             TopAppBar(
-                title = { Text(
-                    text = state.headline.title,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                ) },
+                title = {
+                    Text(
+                        text = state.headline.title,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onBackPressed) {
                         Icon(
@@ -78,6 +82,7 @@ internal fun ArticlePage(
                     url = state.headline.url ?: "about:blank",
                     webViewClient = webViewClient,
                     enableJavaScript = true,
+                    enabled = enableWebView,
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(paddingViews),
@@ -85,8 +90,8 @@ internal fun ArticlePage(
 
                 if (state.isLoading) {
                     Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
+                        modifier = Modifier.fillMaxSize().testTag("LoadingIndicator"),
+                        contentAlignment = Alignment.Center,
                     ) {
                         CircularProgressIndicator()
                     }

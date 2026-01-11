@@ -9,3 +9,29 @@ internal data class HeadlinesPageState(
     val page: Int = 1,
     val canLoadMore: Boolean = true,
 )
+
+internal fun HeadlinesPageState.loadingState(): HeadlinesPageState {
+    return this.copy(
+        isLoading = true,
+        errorMessage = null
+    )
+}
+
+internal fun HeadlinesPageState.errorState(message: String): HeadlinesPageState {
+    return this.copy(
+        isLoading = false,
+        errorMessage = message
+    )
+}
+
+internal fun HeadlinesPageState.successState(
+    newHeadlines: List<Headline>
+): HeadlinesPageState {
+    return this.copy(
+        headlines = this.headlines + newHeadlines,
+        isLoading = false,
+        errorMessage = null,
+        page = this.page + 1,
+        canLoadMore = newHeadlines.isNotEmpty()
+    )
+}

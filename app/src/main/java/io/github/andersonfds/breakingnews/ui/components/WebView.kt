@@ -14,7 +14,12 @@ fun WebViewComponent(
     modifier: Modifier = Modifier,
     webViewClient: WebViewClient,
     enableJavaScript: Boolean = true,
+    enabled: Boolean = true,
 ) {
+    if (!enabled) {
+        return
+    }
+
     AndroidView(
         modifier = modifier,
         factory = { context ->

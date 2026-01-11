@@ -43,7 +43,7 @@ class ArticlePageViewModel(
 
     fun onOpenExternalPressed() {
         val currentUrl = _uiState.value.headline.url ?: "about:blank"
-        val event = ArticlePageEvent.OpenExternalArticle(currentUrl.toUri())
+        val event = ArticlePageEvent.OpenExternalArticle(currentUrl)
         _events.tryEmit(event)
     }
 

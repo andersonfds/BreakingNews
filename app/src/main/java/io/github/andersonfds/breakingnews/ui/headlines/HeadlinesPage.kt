@@ -3,16 +3,21 @@ package io.github.andersonfds.breakingnews.ui.headlines
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -91,12 +96,38 @@ internal fun HeadlinesPage(
                     }
 
                     item(span = StaggeredGridItemSpan.FullLine) {
-                        if (state.isLoading) {
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier.testTag("LoadingIndicator")
-                            ) {
-                                CircularProgressIndicator()
+                        when {
+                            state.errorMessage != null -> {
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier
+                                        .testTag("ErrorMessageBox")
+                                ) {
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                    ) {
+                                        Text("An error occurred: ${state.errorMessage}")
+                                        TextButton(
+                                            onClick = onLoadMore,
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Refresh,
+                                                contentDescription = "Retry",
+                                            )
+                                            Text("Retry")
+                                        }
+                                    }
+                                }
+                            }
+
+                            state.canLoadMore -> {
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier
+                                        .testTag("LoadingIndicator")
+                                ) {
+                                    CircularProgressIndicator()
+                                }
                             }
                         }
                     }
